@@ -2,6 +2,7 @@ const express = require('express')
 const mongoose = require('mongoose')
 const cors = require('cors')
 const config = require('./utils/config')
+const middleware = require('./utils/middleware')
 const blogsRouter = require('./controllers/blogs')
 
 const app = express()
@@ -27,5 +28,7 @@ app.use('/api/blogs', blogsRouter)
 app.get('/', (request, response) => {
   response.send('<h1>Blog List</h1>')
 })
+
+app.use(middleware.errorHandler)
 
 module.exports = app
