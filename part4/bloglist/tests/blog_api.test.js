@@ -26,6 +26,15 @@ describe('when there are initially some blogs saved', () => {
 
     assert.strictEqual(response.body.length, helper.initialBlogs.length)
   })
+
+  test('unique identifier property of blog posts is named id', async () => {
+    const response = await api.get('/api/blogs')
+
+    for (const blog of response.body) {
+      assert.ok(blog.id)
+      assert.strictEqual(blog._id, undefined)
+    }
+  })
 })
 
 after(async () => {
