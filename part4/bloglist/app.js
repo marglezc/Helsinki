@@ -1,7 +1,23 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const cors = require('cors')
-const app = express()
+const config = require('./utils/config')
 const blogsRouter = require('./controllers/blogs')
+
+const app = express()
+
+mongoose.set('strictQuery', false)
+
+const connectToDatabase = async () => {
+  try {
+    await mongoose.connect(config.MONGODB_URI)
+    console.log('Connected to MongoDB')
+  } catch (error) {
+    console.log('Error connecting to MongoDB:', error.message)
+  }
+}
+
+connectToDatabase()
 
 app.use(cors())
 app.use(express.json())
