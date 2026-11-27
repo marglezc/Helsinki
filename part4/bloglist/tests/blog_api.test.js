@@ -58,6 +58,22 @@ describe('addition of a new blog', () => {
     const titles = blogsAtEnd.map(b => b.title)
     assert(titles.includes('Canonical string reduction'))
   })
+
+  test('if likes property is missing, it defaults to 0', async () => {
+    const newBlog = {
+      title: 'First class tests',
+      author: 'Robert C. Martin',
+      url: 'http://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.htmll'
+    }
+
+    const response = await api
+      .post('/api/blogs')
+      .send(newBlog)
+      .expect(201)
+      .expect('Content-Type', /application\/json/)
+
+    assert.strictEqual(response.body.likes, 0)
+  })
 })
 
 after(async () => {
