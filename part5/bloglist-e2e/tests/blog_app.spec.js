@@ -93,5 +93,31 @@ describe('Blog app', () => {
       await blogElement.getByRole('button', { name: 'remove' }).click()
       await expect(blogElement).not.toBeVisible()
     })
+
+    test('only the creator can see the delete button of a blog', async ({ page, request }) => {
+      await createBlog(
+        page,
+        'Creator only blog',
+        'Matti Luukkainen',
+        'https://example.com/creator'
+      )
+
+      await page.getByRole('button', { name: 'logout' }).click()
+
+      await request.post('http://localhost:3003/api/users', {
+        data: {
+          name: 'Another User',
+          username: 'another',
+          password: 'password123'
+        }
+      })
+
+      await loginWith(page, 'another', 'password123')
+      await expect(page.getByText('Another User logged in')).toBeVisible()
+
+      const blogElement = page.locator('.blog', { hasText: 'Creator only blog Matti Luukkainen' })
+      await blogElement.getByRole('button', { name: 'view' }).click()
+      await expect(blogElement.getByRole('button', { name: 'remove' })).not.toBeVisible()
+    })
   })
 })
