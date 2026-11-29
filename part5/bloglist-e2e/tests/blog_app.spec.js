@@ -119,5 +119,28 @@ describe('Blog app', () => {
       await blogElement.getByRole('button', { name: 'view' }).click()
       await expect(blogElement.getByRole('button', { name: 'remove' })).not.toBeVisible()
     })
+
+    test('blogs are arranged in the order according to likes', async ({ page }) => {
+      await createBlog(page, 'First blog', 'Author A', 'https://example.com/1')
+      await createBlog(page, 'Second blog', 'Author B', 'https://example.com/2')
+      await createBlog(page, 'Third blog', 'Author C', 'https://example.com/3')
+
+      const secondBlog = page.locator('.blog', { hasText: 'Second blog Author B' })
+      await secondBlog.getByRole('button', { name: 'view' }).click()
+      await secondBlog.getByRole('button', { name: 'like' }).click()
+      await expect(secondBlog.getByText('likes 1')).toBeVisible()
+
+      const thirdBlog = page.locator('.blog', { hasText: 'Third blog Author C' })
+      await thirdBlog.getByRole('button', { name: 'view' }).click()
+      await thirdBlog.getByRole('button', { name: 'like' }).click()
+      await expect(thirdBlog.getByText('likes 1')).toBeVisible()
+      await thirdBlog.getByRole('button', { name: 'like' }).click()
+      await expect(thirdBlog.getByText('likes 2')).toBeVisible()
+
+      const blogs = page.locator('.blog')
+      await expect(blogs.nth(0)).toContainText('Third blog Author C')
+      await expect(blogs.nth(1)).toContainText('Second blog Author B')
+      await expect(blogs.nth(2)).toContainText('First blog Author A')
+    })
   })
 })
