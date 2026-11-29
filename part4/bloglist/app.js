@@ -30,7 +30,7 @@ app.use('/api/blogs', blogsRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/login', loginRouter)
 
-app.get('/', (request, response) => {
+app.get('/', (_request, response) => {
   response.send('<h1>Blog List</h1>')
 })
 
