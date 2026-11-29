@@ -25,6 +25,7 @@ blogsRouter.post('/', middleware.userExtractor, async (request, response) => {
   user.blogs = user.blogs.concat(savedBlog._id)
   await user.save()
 
+  await savedBlog.populate('user', { username: 1, name: 1 })
   response.status(201).json(savedBlog)
 })
 
@@ -50,7 +51,7 @@ blogsRouter.put('/:id', async (request, response) => {
     request.params.id,
     { title, author, url, likes, user },
     { returnDocument: 'after', runValidators: true, context: 'query' }
-  )
+  ).populate('user', { username: 1, name: 1 })
 
   if (!updatedBlog) {
     return response.status(404).end()
