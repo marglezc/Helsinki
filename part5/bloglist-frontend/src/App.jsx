@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
+import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -11,6 +12,14 @@ const App = () => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
+  const [notification, setNotification] = useState(null)
+
+  const showNotification = (message, type = 'success') => {
+    setNotification({ message, type })
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
+  }
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -45,7 +54,7 @@ const App = () => {
       setUsername('')
       setPassword('')
     } catch {
-      console.error('wrong credentials')
+      showNotification('wrong username or password', 'error')
     }
   }
 
@@ -68,8 +77,9 @@ const App = () => {
       setTitle('')
       setAuthor('')
       setUrl('')
-    } catch {
-      console.error('error creating blog')
+      showNotification(`a new blog ${createdBlog.title} by ${createdBlog.author} added`)
+    } catch (error) {
+      showNotification(error.response?.data?.error || 'error creating blog', 'error')
     }
   }
 
@@ -77,6 +87,7 @@ const App = () => {
     return (
       <div>
         <h2>Log in to application</h2>
+        <Notification notification={notification} />
         <form onSubmit={handleLogin}>
           <div>
             username
@@ -105,6 +116,7 @@ const App = () => {
   return (
     <div>
       <h2>blogs</h2>
+      <Notification notification={notification} />
       <p>
         {user.name} logged in
         <button onClick={handleLogout}>logout</button>
