@@ -58,5 +58,21 @@ describe('Blog app', () => {
         page.locator('.blog', { hasText: 'Playwright E2E testing Edsger W. Dijkstra' })
       ).toBeVisible()
     })
+
+    test('a blog can be liked', async ({ page }) => {
+      await createBlog(
+        page,
+        'Blog to be liked',
+        'Robert C. Martin',
+        'https://example.com/like'
+      )
+
+      const blogElement = page.locator('.blog', { hasText: 'Blog to be liked Robert C. Martin' })
+      await blogElement.getByRole('button', { name: 'view' }).click()
+      await expect(blogElement.getByText('likes 0')).toBeVisible()
+
+      await blogElement.getByRole('button', { name: 'like' }).click()
+      await expect(blogElement.getByText('likes 1')).toBeVisible()
+    })
   })
 })
