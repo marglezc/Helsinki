@@ -1,4 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
+const { loginWith, createBlog } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -36,6 +37,26 @@ describe('Blog app', () => {
 
       await expect(page.getByText('wrong username or password')).toBeVisible()
       await expect(page.getByText('Matti Luukkainen logged in')).not.toBeVisible()
+    })
+  })
+
+  describe('When logged in', () => {
+    beforeEach(async ({ page }) => {
+      await loginWith(page, 'mluukkai', 'salainen')
+      await expect(page.getByText('Matti Luukkainen logged in')).toBeVisible()
+    })
+
+    test('a new blog can be created', async ({ page }) => {
+      await createBlog(
+        page,
+        'Playwright E2E testing',
+        'Edsger W. Dijkstra',
+        'https://playwright.dev'
+      )
+
+      await expect(
+        page.locator('.blog', { hasText: 'Playwright E2E testing Edsger W. Dijkstra' })
+      ).toBeVisible()
     })
   })
 })
