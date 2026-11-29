@@ -93,6 +93,20 @@ const App = () => {
     }
   }
 
+  const handleDeleteBlog = async (blog) => {
+    if (!window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
+      return
+    }
+
+    try {
+      await blogService.remove(blog.id)
+      setBlogs(blogs.filter(b => b.id !== blog.id))
+      showNotification(`removed blog ${blog.title} by ${blog.author}`)
+    } catch {
+      showNotification('error deleting blog', 'error')
+    }
+  }
+
   if (user === null) {
     return (
       <div>
@@ -137,7 +151,13 @@ const App = () => {
       {[...blogs]
         .sort((a, b) => b.likes - a.likes)
         .map(blog =>
-          <Blog key={blog.id} blog={blog} handleLike={handleLike} />
+          <Blog
+            key={blog.id}
+            blog={blog}
+            handleLike={handleLike}
+            handleDelete={handleDeleteBlog}
+            canRemove={Boolean(user && blog.user && blog.user.username === user.username)}
+          />
         )}
     </div>
   )
