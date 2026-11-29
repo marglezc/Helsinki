@@ -78,6 +78,21 @@ const App = () => {
     }
   }
 
+  const handleLike = async (blog) => {
+    try {
+      const updatedBlog = await blogService.update(blog.id, {
+        user: blog.user?.id || blog.user,
+        likes: blog.likes + 1,
+        author: blog.author,
+        title: blog.title,
+        url: blog.url
+      })
+      setBlogs(blogs.map(b => b.id === blog.id ? updatedBlog : b))
+    } catch {
+      showNotification('error updating likes', 'error')
+    }
+  }
+
   if (user === null) {
     return (
       <div>
@@ -120,7 +135,7 @@ const App = () => {
         <BlogForm createBlog={addBlog} />
       </Togglable>
       {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} handleLike={handleLike} />
       )}
     </div>
   )
