@@ -14,39 +14,55 @@ describe('<Blog />', () => {
     }
   }
 
-  test('renders title and author, but not url or likes by default', () => {
-    const { container } = render(<Blog blog={blog} />)
+  test('renders blog info and likes to unauthenticated users without buttons', () => {
+    render(<Blog blog={blog} user={null} />)
 
-    const summary = container.querySelector('.blog-summary')
-    expect(summary).toHaveTextContent(
-      'Component testing is done with react-testing-library Matti Luukkainen'
-    )
+    expect(
+      screen.getByText('Component testing is done with react-testing-library Matti Luukkainen')
+    ).toBeDefined()
+    expect(screen.getByText(blog.url)).toBeDefined()
+    expect(screen.getByText(`${blog.likes} likes`)).toBeDefined()
+    expect(screen.getByText(`added by ${blog.user.name}`)).toBeDefined()
 
-    expect(screen.queryByText(blog.url)).toBeNull()
-    expect(screen.queryByText(`likes ${blog.likes}`)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'like' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'remove' })).toBeNull()
   })
 
-  test('shows url and likes when the view button is clicked', async () => {
-    render(<Blog blog={blog} />)
+  test('shows only like button to authenticated users who are not the creator', () => {
+    const otherUser = {
+      username: 'other',
+      name: 'Other User'
+    }
 
-    const user = userEvent.setup()
-    const button = screen.getByText('view')
-    await user.click(button)
+    render(<Blog blog={blog} user={otherUser} />)
 
-    expect(screen.getByText(blog.url)).toBeDefined()
-    expect(screen.getByText(`likes ${blog.likes}`)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'like' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'remove' })).toBeNull()
+  })
+
+  test('shows both like and remove buttons to the creator', () => {
+    const creatorUser = {
+      username: 'mluukkai',
+      name: 'Matti Luukkainen'
+    }
+
+    render(<Blog blog={blog} user={creatorUser} />)
+
+    expect(screen.getByRole('button', { name: 'like' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'remove' })).toBeDefined()
   })
 
   test('clicking the like button twice calls event handler twice', async () => {
     const mockHandler = vi.fn()
+    const creatorUser = {
+      username: 'mluukkai',
+      name: 'Matti Luukkainen'
+    }
 
-    render(<Blog blog={blog} handleLike={mockHandler} />)
+    render(<Blog blog={blog} user={creatorUser} handleLike={mockHandler} />)
 
     const user = userEvent.setup()
-    const viewButton = screen.getByText('view')
-    await user.click(viewButton)
-
-    const likeButton = screen.getByText('like')
+    const likeButton = screen.getByRole('button', { name: 'like' })
     await user.click(likeButton)
     await user.click(likeButton)
 
