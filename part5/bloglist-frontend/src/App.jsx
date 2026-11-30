@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Link, Navigate, useNavigate, useMatch } from 'react-router-dom'
+import { Box, Button, Container, TextField, Typography } from '@mui/material'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
@@ -147,34 +148,35 @@ const App = () => {
   )
 
   const loginView = (
-    <div>
-      <h2>Log in to application</h2>
-      <form onSubmit={handleLogin}>
-        <div>
-          username
-          <input
-            type="text"
-            value={username}
-            name="Username"
-            onChange={({ target }) => setUsername(target.value)}
-          />
-        </div>
-        <div>
-          password
-          <input
-            type="password"
-            value={password}
-            name="Password"
-            onChange={({ target }) => setPassword(target.value)}
-          />
-        </div>
-        <button type="submit">login</button>
-      </form>
-    </div>
+    <Box sx={{ maxWidth: 360, mt: 2 }}>
+      <Typography variant="h5" component="h2" gutterBottom>
+        Log in to application
+      </Typography>
+      <Box component="form" onSubmit={handleLogin} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <TextField
+          label="username"
+          name="Username"
+          size="small"
+          value={username}
+          onChange={({ target }) => setUsername(target.value)}
+        />
+        <TextField
+          label="password"
+          type="password"
+          name="Password"
+          size="small"
+          value={password}
+          onChange={({ target }) => setPassword(target.value)}
+        />
+        <Button type="submit" variant="contained" sx={{ alignSelf: 'flex-start' }}>
+          login
+        </Button>
+      </Box>
+    </Box>
   )
 
   return (
-    <div>
+    <Container maxWidth="md">
       <div style={navStyle}>
         <Link style={padding} to="/">blogs</Link>
         {user ? (
@@ -188,7 +190,9 @@ const App = () => {
         )}
       </div>
 
-      <h2>blog app</h2>
+      <Typography variant="h4" component="h2" gutterBottom>
+        blog app
+      </Typography>
       <Notification notification={notification} />
 
       <Routes>
@@ -210,7 +214,7 @@ const App = () => {
           }
         />
       </Routes>
-    </div>
+    </Container>
   )
 }
 
