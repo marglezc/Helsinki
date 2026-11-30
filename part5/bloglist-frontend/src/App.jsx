@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { Routes, Route, Link, useNavigate } from 'react-router-dom'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
@@ -14,6 +15,7 @@ const App = () => {
   const [notification, setNotification] = useState(null)
 
   const blogFormRef = useRef()
+  const navigate = useNavigate()
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type })
@@ -54,6 +56,7 @@ const App = () => {
       setUser(loggedUser)
       setUsername('')
       setPassword('')
+      navigate('/')
     } catch {
       showNotification('wrong username or password', 'error')
     }
@@ -63,6 +66,7 @@ const App = () => {
     window.localStorage.removeItem('loggedBlogappUser')
     blogService.setToken(null)
     setUser(null)
+    navigate('/')
   }
 
   const addBlog = async (blogObject) => {
@@ -107,47 +111,23 @@ const App = () => {
     }
   }
 
-  if (user === null) {
-    return (
-      <div>
-        <h2>Log in to application</h2>
-        <Notification notification={notification} />
-        <form onSubmit={handleLogin}>
-          <div>
-            username
-            <input
-              type="text"
-              value={username}
-              name="Username"
-              onChange={({ target }) => setUsername(target.value)}
-            />
-          </div>
-          <div>
-            password
-            <input
-              type="password"
-              value={password}
-              name="Password"
-              onChange={({ target }) => setPassword(target.value)}
-            />
-          </div>
-          <button type="submit">login</button>
-        </form>
-      </div>
-    )
+  const navStyle = {
+    background: '#f0f0f0',
+    padding: 8,
+    marginBottom: 10
   }
 
-  return (
+  const padding = {
+    paddingRight: 8
+  }
+
+  const blogListView = (
     <div>
-      <h2>blogs</h2>
-      <Notification notification={notification} />
-      <p>
-        {user.name} logged in
-        <button onClick={handleLogout}>logout</button>
-      </p>
-      <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-        <BlogForm createBlog={addBlog} />
-      </Togglable>
+      {user && (
+        <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+          <BlogForm createBlog={addBlog} />
+        </Togglable>
+      )}
       {[...blogs]
         .sort((a, b) => b.likes - a.likes)
         .map(blog =>
@@ -159,6 +139,57 @@ const App = () => {
             canRemove={Boolean(user && blog.user && blog.user.username === user.username)}
           />
         )}
+    </div>
+  )
+
+  const loginView = (
+    <div>
+      <h2>Log in to application</h2>
+      <form onSubmit={handleLogin}>
+        <div>
+          username
+          <input
+            type="text"
+            value={username}
+            name="Username"
+            onChange={({ target }) => setUsername(target.value)}
+          />
+        </div>
+        <div>
+          password
+          <input
+            type="password"
+            value={password}
+            name="Password"
+            onChange={({ target }) => setPassword(target.value)}
+          />
+        </div>
+        <button type="submit">login</button>
+      </form>
+    </div>
+  )
+
+  return (
+    <div>
+      <div style={navStyle}>
+        <Link style={padding} to="/">blogs</Link>
+        {user ? (
+          <span>
+            <span style={padding}>{user.name} logged in</span>
+            <button onClick={handleLogout}>logout</button>
+          </span>
+        ) : (
+          <Link style={padding} to="/login">login</Link>
+        )}
+      </div>
+
+      <h2>blog app</h2>
+      <Notification notification={notification} />
+
+      <Routes>
+        <Route path="/" element={blogListView} />
+        <Route path="/login" element={loginView} />
+      </Routes>
     </div>
   )
 }
