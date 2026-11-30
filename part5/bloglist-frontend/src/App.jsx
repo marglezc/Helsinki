@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Routes, Route, Link, useNavigate } from 'react-router-dom'
+import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
@@ -16,6 +16,10 @@ const App = () => {
 
   const blogFormRef = useRef()
   const navigate = useNavigate()
+  const match = useMatch('/blogs/:id')
+  const matchedBlog = match
+    ? blogs.find(b => b.id === match.params.id)
+    : null
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type })
@@ -121,6 +125,14 @@ const App = () => {
     paddingRight: 8
   }
 
+  const blogStyle = {
+    paddingTop: 10,
+    paddingLeft: 2,
+    border: 'solid',
+    borderWidth: 1,
+    marginBottom: 5
+  }
+
   const blogListView = (
     <div>
       {user && (
@@ -131,13 +143,11 @@ const App = () => {
       {[...blogs]
         .sort((a, b) => b.likes - a.likes)
         .map(blog =>
-          <Blog
-            key={blog.id}
-            blog={blog}
-            handleLike={handleLike}
-            handleDelete={handleDeleteBlog}
-            canRemove={Boolean(user && blog.user && blog.user.username === user.username)}
-          />
+          <div key={blog.id} style={blogStyle} className="blog">
+            <Link to={`/blogs/${blog.id}`}>
+              {blog.title} {blog.author}
+            </Link>
+          </div>
         )}
     </div>
   )
@@ -189,6 +199,17 @@ const App = () => {
       <Routes>
         <Route path="/" element={blogListView} />
         <Route path="/login" element={loginView} />
+        <Route
+          path="/blogs/:id"
+          element={
+            <Blog
+              blog={matchedBlog}
+              user={user}
+              handleLike={handleLike}
+              handleDelete={handleDeleteBlog}
+            />
+          }
+        />
       </Routes>
     </div>
   )
