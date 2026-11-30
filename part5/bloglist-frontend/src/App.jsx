@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
-import { Routes, Route, Link, useNavigate, useMatch } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Routes, Route, Link, Navigate, useNavigate, useMatch } from 'react-router-dom'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
-import Togglable from './components/Togglable'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -14,7 +13,6 @@ const App = () => {
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
 
-  const blogFormRef = useRef()
   const navigate = useNavigate()
   const match = useMatch('/blogs/:id')
   const matchedBlog = match
@@ -77,8 +75,8 @@ const App = () => {
     try {
       const createdBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(createdBlog))
-      blogFormRef.current.toggleVisibility()
       showNotification(`a new blog ${createdBlog.title} by ${createdBlog.author} added`)
+      navigate('/')
       return true
     } catch (error) {
       showNotification(error.response?.data?.error || 'error creating blog', 'error')
@@ -110,6 +108,7 @@ const App = () => {
       await blogService.remove(blog.id)
       setBlogs(blogs.filter(b => b.id !== blog.id))
       showNotification(`removed blog ${blog.title} by ${blog.author}`)
+      navigate('/')
     } catch {
       showNotification('error deleting blog', 'error')
     }
@@ -135,11 +134,6 @@ const App = () => {
 
   const blogListView = (
     <div>
-      {user && (
-        <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-          <BlogForm createBlog={addBlog} />
-        </Togglable>
-      )}
       {[...blogs]
         .sort((a, b) => b.likes - a.likes)
         .map(blog =>
@@ -185,6 +179,7 @@ const App = () => {
         <Link style={padding} to="/">blogs</Link>
         {user ? (
           <span>
+            <Link style={padding} to="/create">create new</Link>
             <span style={padding}>{user.name} logged in</span>
             <button onClick={handleLogout}>logout</button>
           </span>
@@ -199,6 +194,10 @@ const App = () => {
       <Routes>
         <Route path="/" element={blogListView} />
         <Route path="/login" element={loginView} />
+        <Route
+          path="/create"
+          element={user ? <BlogForm createBlog={addBlog} /> : <Navigate replace to="/login" />}
+        />
         <Route
           path="/blogs/:id"
           element={
