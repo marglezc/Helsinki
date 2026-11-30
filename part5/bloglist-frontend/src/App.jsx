@@ -1,6 +1,20 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Link, Navigate, useNavigate, useMatch } from 'react-router-dom'
-import { Box, Button, Container, TextField, Typography } from '@mui/material'
+import {
+  AppBar,
+  Box,
+  Button,
+  Container,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
+  TextField,
+  Toolbar,
+  Typography
+} from '@mui/material'
 import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
@@ -115,36 +129,28 @@ const App = () => {
     }
   }
 
-  const navStyle = {
-    background: '#f0f0f0',
-    padding: 8,
-    marginBottom: 10
-  }
-
-  const padding = {
-    paddingRight: 8
-  }
-
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5
-  }
-
   const blogListView = (
-    <div>
-      {[...blogs]
-        .sort((a, b) => b.likes - a.likes)
-        .map(blog =>
-          <div key={blog.id} style={blogStyle} className="blog">
-            <Link to={`/blogs/${blog.id}`}>
-              {blog.title} {blog.author}
-            </Link>
-          </div>
-        )}
-    </div>
+    <TableContainer component={Paper}>
+      <Table>
+        <TableBody>
+          {[...blogs]
+            .sort((a, b) => b.likes - a.likes)
+            .map(blog => (
+              <TableRow key={blog.id} className="blog" hover>
+                <TableCell>
+                  <Link
+                    to={`/blogs/${blog.id}`}
+                    style={{ textDecoration: 'none', color: '#1976d2', fontWeight: 500 }}
+                  >
+                    {blog.title} {blog.author}
+                  </Link>
+                </TableCell>
+                <TableCell align="right">{blog.likes} likes</TableCell>
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   )
 
   const loginView = (
@@ -177,18 +183,30 @@ const App = () => {
 
   return (
     <Container maxWidth="md">
-      <div style={navStyle}>
-        <Link style={padding} to="/">blogs</Link>
-        {user ? (
-          <span>
-            <Link style={padding} to="/create">create new</Link>
-            <span style={padding}>{user.name} logged in</span>
-            <button onClick={handleLogout}>logout</button>
-          </span>
-        ) : (
-          <Link style={padding} to="/login">login</Link>
-        )}
-      </div>
+      <AppBar position="static" sx={{ mb: 3 }}>
+        <Toolbar>
+          <Button color="inherit" component={Link} to="/">
+            blogs
+          </Button>
+          {user ? (
+            <>
+              <Button color="inherit" component={Link} to="/create">
+                create new
+              </Button>
+              <Typography variant="body2" sx={{ ml: 'auto', mr: 2 }}>
+                {user.name} logged in
+              </Typography>
+              <Button color="inherit" onClick={handleLogout}>
+                logout
+              </Button>
+            </>
+          ) : (
+            <Button color="inherit" component={Link} to="/login" sx={{ ml: 'auto' }}>
+              login
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
 
       <Typography variant="h4" component="h2" gutterBottom>
         blog app
